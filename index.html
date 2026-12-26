@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고창이엠푸드 입체 입지 분석</title>
+<meta name="description" content="고창이엠푸드 로컬판매장의 입지와 매장을 입체로 둘러보는 마케팅 분석">
+<meta property="og:title" content="고창이엠푸드 입체 입지 분석">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#2a0f30;--soft:#66506b;--line:#dccfe0;--on:#6a2a7b;--rule:#431a4d;--plum:#431a4d;--sun:#ffd400;--head:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c0d20;--ink:#f4eaf5;--soft:#c9b3cd;--line:#4a2f50;--on:#c98bd8;--rule:#ffd400}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#1c0d20;--ink:#f4eaf5;--soft:#c9b3cd;--line:#4a2f50;--on:#c98bd8;--rule:#ffd400}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:hidden;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4vw,48px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:23px}
+p{margin:0}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.top{display:grid;background:var(--plum);color:#fff;grid-template-columns:minmax(0,1fr)}
+.head{padding:26px 20px 14px;display:grid;gap:10px}
+.head p{color:#eadcec;max-width:60ch}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 20px 14px;gap:6px}
+.tabs button,.mode button{min-height:44px;border:0;border-radius:6px;background:#5c2b67;color:#fff;padding:6px 8px;line-height:1.25}
+.tabs button[aria-pressed=true],.mode button[aria-pressed=true]{background:var(--sun);color:#2a0f30;font-weight:600}
+.stage{position:relative;height:min(66vh,560px);min-height:380px;overflow:hidden;background:#bfdcea;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;visibility:hidden;background:#fff;color:#2a0f30;border-radius:5px;padding:3px 8px;font-size:14px;line-height:1.3;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px #0005}
+.tag small{display:block;font-size:13px;font-weight:400}
+.tag.me{background:var(--plum);color:var(--sun);font-family:var(--head);font-weight:400;font-size:18px;padding:5px 11px}
+.tag.go{background:var(--sun)}.tag.back{background:#6a2a7b;color:#fff}.tag.door{background:#26312f;color:#fff}
+#wait{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#2a0f30;text-align:center}#wait[hidden]{display:none}
+#pad{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(5,44px);gap:4px}
+#pad button{height:44px;border:0;border-radius:6px;background:#fffffff0;color:#2a0f30;display:grid;place-items:center;padding:0}
+#pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.note{padding:16px 20px 24px;display:grid;gap:12px;align-content:start}
+.note h2{font-size:26px;color:var(--sun)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mode[hidden]{display:none}
+.fine{font-size:14px;color:#d9c4dd}
+@media(min-width:960px){
+.top{grid-template-columns:minmax(340px,31%) minmax(0,1fr);grid-template-rows:auto auto 1fr;height:min(96vh,800px);min-height:660px}
+.head{padding:34px 28px 18px}.tabs{padding:0 28px 18px;grid-template-columns:1fr 1fr}.note{padding:4px 28px 24px}
+.stage{grid-column:2;grid-row:1/4;height:auto}
+}
+
+.band{padding:clamp(40px,6vw,76px) max(20px,calc((100% - 1160px)/2))}
+.band .lead{max-width:62ch;margin-top:12px;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 24px;margin-top:32px}
+.figs b{display:block;font:400 clamp(34px,3.4vw,44px)/1 var(--head);white-space:nowrap}
+.figs span{display:block;margin-top:8px;color:var(--soft);font-size:15px;line-height:1.5}
+.sun{background:var(--sun);color:#2a0f30;--soft:#4d3a18;--line:#c9a600}
+table{width:100%;border-collapse:collapse;margin-top:28px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--soft)}
+th,td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.duo{display:grid;gap:36px 56px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.duo{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.rev{display:grid;margin-top:26px}
+.rev div{display:grid;grid-template-columns:78px 92px minmax(0,1fr);gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.rev i{font-style:normal;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.rev i u{height:12px;border-radius:2px;background:var(--line)}.rev i u.on{background:var(--on)}.rev .low u.on{background:#d13b2c}
+.rev time{font-size:14px;color:var(--soft)}
+.say{display:grid;gap:22px;align-content:start}
+.say p{margin-top:6px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 44px;margin-top:34px}
+.plans h3{padding-bottom:10px;border-bottom:3px solid var(--rule);margin-bottom:12px}
+.plans p+p{margin-top:8px;font-size:15px;color:var(--soft)}
+.plum{background:var(--plum);color:#fff;--soft:#dcc7e0;--line:#6b3f75}
+.year{margin-top:30px;display:grid}
+.year .m,.year .r{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.year .bar{position:relative;height:16px;align-self:center;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/8.3333% 100%,#54295e;border-radius:2px}
+.year .bar i{position:absolute;top:0;bottom:0;background:var(--sun);border-radius:2px;min-width:7px}
+.year .bar i.crop{background:#d79be3}
+.year .m{padding:0 0 6px}.year .m div{display:grid;grid-template-columns:repeat(12,1fr);font-size:13px;color:var(--soft)}
+.year u{text-decoration:none}@media(max-width:899px){.year .m div>span:nth-child(n+2) u{display:none}}
+.year b{font-weight:600}.year small{display:block;font-size:14px;color:var(--soft)}
+.year p{font-size:15px}
+@media(min-width:900px){.year .m,.year .r{grid-template-columns:230px minmax(0,1.2fr) minmax(0,1fr);gap:28px}.year .m div{grid-column:2}}
+ul{margin:20px 0 0;padding-left:20px}li{margin-bottom:9px}
+.src{font-size:15px;color:var(--soft)}.src li{margin-bottom:6px}
+@media(max-width:600px){.tabs button{font-size:15px;padding:6px 4px}.tag{font-size:13px;padding:2px 6px}.tag.me{font-size:16px}#pad{grid-template-columns:repeat(5,40px)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:86px minmax(0,1fr);border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:400;color:var(--soft);font-size:14px}}
+</style>
+</head>
+<body>
+<section class="top">
+  <div class="head">
+    <h1>읍성 손님이 두&nbsp;번 지나는 매장</h1>
+    <p>고창이엠푸드 로컬판매장은 고창읍성 앞 공영주차장 안에 있습니다. 차를 댄 손님은 성에 갈 때와 돌아올 때 매장 곁을 지납니다. 이 두 걸음을 서로 다르게 맞이하자는 것이 이 분석의 제안입니다.</p>
+  </div>
+  <div class="tabs" id="tabs" role="group" aria-label="장면 고르기">
+    <button type="button" data-v="county" aria-pressed="false">고창군</button>
+    <button type="button" data-v="castle" aria-pressed="true">읍성 앞</button>
+    <button type="button" data-v="outside" aria-pressed="false">매장 바깥</button>
+    <button type="button" data-v="inside" aria-pressed="false">매장 안</button>
+  </div>
+  <div class="stage" id="stage" tabindex="0" role="application" aria-label="입체 장면. 화살표로 돌리고 더하기와 빼기로 거리를 바꿉니다.">
+    <canvas id="cv"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="wait">입체 장면을 준비하고 있습니다.</div>
+    <div id="pad">
+      <button type="button" data-k="left" aria-label="왼쪽으로 돌리기" title="왼쪽으로 돌리기"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg></button>
+      <button type="button" data-k="right" aria-label="오른쪽으로 돌리기" title="오른쪽으로 돌리기"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M17 2v4h-4"/></svg></button>
+      <button type="button" data-k="in" aria-label="가까이" title="가까이"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-k="out" aria-label="멀리" title="멀리"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button type="button" data-k="home" aria-label="처음 시점" title="처음 시점"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
+    </div>
+  </div>
+  <div class="note" aria-live="polite">
+    <div class="mode" id="mode" role="group" aria-label="배치 고르기" hidden>
+      <button type="button" data-m="now" aria-pressed="true">지금 배치</button>
+      <button type="button" data-m="plan" aria-pressed="false">제안 배치</button>
+    </div>
+    <h2 id="nh">주차장에서 북문까지, 매장이 길머리에 있습니다</h2>
+    <p id="np">노란 길은 차를 대고 성으로 가는 걸음, 보라 길은 돌아오는 걸음입니다. 매장 앞에서 북문까지 걷는 길은 약 270미터입니다. 매장 안 현수막은 읍성까지 100미터로 안내합니다.</p>
+    <p class="fine" id="nf">건물과 길, 성벽은 지도 자료의 실제 위치입니다. 건물 높이는 층수로 어림했습니다.</p>
+  </div>
+</section>
+
+<section class="band">
+  <h2>자리는 이미 관광지 안에 있습니다</h2>
+  <p class="lead">손님을 새로 끌어오는 일보다 지나가는 손님을 멈추게 하는 일이 먼저입니다. 고창군에 머무는 사람 넷 가운데 셋이 외지인이라는 점도 선물과 간식 수요를 뒷받침합니다.</p>
+  <div class="figs">
+    <div><b>118미터</b><span>매장 모서리에서 가장 가까운 성벽까지의 직선거리</span></div>
+    <div><b>6,900제곱미터</b><span>매장을 감싼 공영주차장의 넓이. 지도 외곽선으로 계산</span></div>
+    <div><b>39만 명</b><span>고창군 생활인구, 2024년 9월. 주민등록인구의 약 8배</span></div>
+    <div><b>76.1%</b><span>고창군 생활인구 가운데 외지인의 비중</span></div>
+  </div>
+</section>
+
+<section class="band sun">
+  <h2>이름도 셋, 여는 시간도 셋입니다</h2>
+  <p class="lead">같은 매장이 자료마다 다르게 안내됩니다. 아침 8시에 연다고 믿고 온 손님은 닫힌 문을 볼 수 있습니다. 돈이 들지 않으면서 가장 먼저 고칠 곳입니다.</p>
+  <table class="stack">
+    <thead><tr><th>자료</th><th>매장 이름</th><th>여는 시간</th><th>전화</th></tr></thead>
+    <tbody>
+      <tr><td data-l="자료">카카오맵</td><td data-l="이름">고창이엠푸드 로컬판매장</td><td data-l="시간">토·일 09:00~18:30<br>월·화 10:00~18:30</td><td data-l="전화">063-564-3062</td></tr>
+      <tr><td data-l="자료">대한민국 구석구석</td><td data-l="이름">고창 파머스마켓</td><td data-l="시간">09:00~18:00, 연중무휴</td><td data-l="전화">1577-3062</td></tr>
+      <tr><td data-l="자료">고창군 문화관광</td><td data-l="이름">고창군 농특산품판매장</td><td data-l="시간">08:00~19:00, 연중무휴</td><td data-l="전화">063-564-3062</td></tr>
+      <tr><td data-l="자료">이엠푸드 누리집</td><td data-l="이름">직매장으로만 표기</td><td data-l="시간">09:00~18:00, 연중무휴</td><td data-l="전화">1577-3062</td></tr>
+      <tr><td data-l="자료">매장 간판</td><td data-l="이름">고창 파머스 마켓, 고창군 농특산품 전시판매장</td><td data-l="시간">사진으로 확인하지 못함</td><td data-l="전화">사진으로 확인하지 못함</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="band">
+  <div class="duo">
+    <div>
+      <h2>맛은 칭찬받고 값은 의심받습니다</h2>
+      <p class="lead">카카오맵 별점은 3.8, 후기는 여덟 건입니다. 그 가운데 일곱 건을 읽었습니다. 표본이 적어 흐름만 참고해야 합니다.</p>
+      <div class="rev" id="rev"></div>
+    </div>
+    <div class="say">
+      <div><h3>칭찬은 여기서만 사는 상품에 모입니다</h3><p>땅콩빵과 복분자 요거트입니다. 땅콩빵은 스물여덟 개에 5,000원으로 올라 있습니다. 성에 들어가기 전에 먹고 나와서 또 샀다는 후기도 있습니다.</p></div>
+      <div><h3>불만은 다른 데서도 파는 상품에 모입니다</h3><p>복분자 음료와 복분자주입니다. 손님은 옆 시장, 서울 마트와 값을 견주었습니다. 2026년 5월 후기는 매장 전체가 싸지 않다고 적었습니다.</p></div>
+      <div><h3>그래서 값을 두 갈래로 다룹니다</h3><p>견줄 수 있는 상품은 값을 맞추거나 줄입니다. 여기만 있는 상품은 비싼 까닭을 보입니다. 모든 값을 내리면 납품 농가의 몫부터 줄어듭니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>먼저 할 일 여섯 가지</h2>
+  <p class="lead">비용이 적고 확인이 쉬운 순서입니다. 위 화면의 ‘매장 안’에서 제안 배치를 누르면 자리를 볼 수 있습니다.</p>
+  <div class="plans">
+    <div><h3>이름과 시간 하나로 맞추기</h3><p>모든 안내에 ‘고창 파머스마켓, 이엠푸드 로컬판매장’을 함께 적고 여는 시간을 통일합니다.</p><p>고창군, 한국관광공사, 카카오맵에 각각 수정을 요청해야 합니다.</p></div>
+    <div><h3>한 바퀴 돌고 찾는 땅콩빵</h3><p>들어갈 때 주문하고 성벽 약 1.7킬로미터를 돈 뒤 갓 구운 빵을 찾습니다. 손님은 반드시 한 번 더 들릅니다.</p><p>빵을 찾는 맡김 선반은 선물 매대 앞에 둡니다.</p></div>
+    <div><h3>값의 까닭 벽</h3><p>농가 이름, 산지, 무게당 값을 상품 옆에 적습니다. 62농부의 얼굴을 동쪽 벽에 모읍니다.</p><p>시장, 마트와 겹치는 상품은 달마다 값을 견주어 맞춥니다.</p></div>
+    <div><h3>성 가는 길 창구</h3><p>굽는 자리를 안쪽에서 서남쪽 창가로 옮깁니다. 지금 천막이 선 이 모서리는 북문에서 돌아오는 손님이 먼저 만나는 곳입니다.</p><p>군 전시판매장 건물이므로 창구와 간판은 고창군과 협의해야 합니다.</p></div>
+    <div><h3>차에 싣는 상품은 주차장 쪽으로</h3><p>쌀, 선물 묶음, 냉동 복분자와 택배 접수를 주차장 쪽 문 옆에 둡니다. 무거운 물건은 마지막에 사게 합니다.</p><p>냉동 상품은 보냉 포장을 함께 갖춥니다.</p></div>
+    <div><h3>축제 손님에게 읍성에 올 이유 주기</h3><p>2026년 청보리밭 축제는 주차요금을 고창사랑상품권으로 돌려주었습니다. 축제장에 ‘상품권 쓰는 곳, 읍성 앞 매장’을 알립니다.</p><p>매장이 상품권 가맹점인지 먼저 확인해야 합니다.</p></div>
+  </div>
+</section>
+
+<section class="band plum">
+  <h2>행사 달력에 매대를 맞춥니다</h2>
+  <p class="lead">가운데 매대는 하나만 두고 철마다 바꿉니다. 노란 막대는 행사, 연보라 막대는 제철 상품입니다.</p>
+  <div class="year" id="year"></div>
+</section>
+
+<section class="band">
+  <div class="duo">
+    <div>
+      <h2>아직 확인하지 못한 것</h2>
+      <ul>
+        <li>매장의 매출, 손님 수, 시간대별 판매량은 공개 자료에서 찾지 못했습니다. 그래서 매출 효과를 숫자로 적지 않았습니다.</li>
+        <li>매장 안 집기의 자리는 공개 사진 다섯 장을 보고 추정했습니다. 북쪽 화장실과 창고의 구획은 특히 불확실합니다.</li>
+        <li>건물 외곽 넓이는 지도 계산으로 약 617제곱미터입니다. 실제 판매 면적은 이보다 작습니다.</li>
+        <li>고창읍성의 연간 입장객 수와 매장의 위탁 조건은 확인하지 못했습니다.</li>
+        <li>생활인구 자료는 고창군 전체의 수치입니다. 읍성 앞을 지나는 사람의 수가 아닙니다.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>한 달만 세어 볼 숫자</h2>
+      <ul>
+        <li>문 세 곳으로 들어온 손님 수를 주말 이틀씩 셉니다.</li>
+        <li>땅콩빵을 찾으러 온 손님 가운데 다른 상품도 산 비율을 적습니다.</li>
+        <li>계산 시각을 오전, 한낮, 늦은 오후로 나누어 봅니다.</li>
+        <li>값을 묻고 그냥 간 상품의 이름을 계산대에 적어 둡니다.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:44px">근거 자료</h3>
+  <ul class="src">
+    <li><a href="https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=58835de0-8f6f-4237-8fc3-b2e176d6b815">대한민국 구석구석, 고창 파머스마켓</a>: 매장 소개와 사진 다섯 장</li>
+    <li><a href="https://map.kakao.com/place/18692228">카카오맵, 고창이엠푸드 로컬판매장</a>: 별점, 후기, 여는 시간, 2024년 7월 거리 사진</li>
+    <li><a href="https://www.gochang.go.kr/tour/index.gochang?menuCd=DOM_000000403003002000">고창군 문화관광, 전시판매장</a>: 위치와 운영시간</li>
+    <li><a href="https://emfood.net/">고창이엠푸드 누리집</a>: 상품과 직매장 안내</li>
+    <li><a href="https://www.cfe.org/20250630_27839">자유기업원 칼럼, 고창 생활인구</a>: 생활인구와 외지인 비중</li>
+    <li><a href="https://www.sentv.co.kr/article/view/sentv202605110097">서울경제티브이, 제23회 청보리밭 축제</a>: 방문객과 주차요금 환급</li>
+    <li><a href="https://www.newspim.com/news/view/20241014000566">뉴스핌, 제51회 모양성제</a>: 2024년 방문객 잠정 집계</li>
+    <li><a href="https://www.jeonmae.co.kr/news/articleView.html?idxno=1298220">전국매일신문, 제53회 모양성제</a>: 2026년 개막일</li>
+    <li><a href="https://gctf.or.kr/upload/attach/2026/04/15/62fb945d6985401692aa8174a1086e1b.pdf">고창문화관광재단 2025 연차보고서</a>: 겨울 별빛마을 방문 인원</li>
+    <li><a href="https://www.openstreetmap.org/copyright">오픈스트리트맵 기여자</a>: 건물, 길, 성벽, 군 경계. 차로 가는 거리와 시간은 이 지도로 계산한 값입니다</li>
+    <li>지형은 미국 항공우주국의 지형 관측 자료(간격 약 30미터)이며, 고창군 장면은 높낮이를 세 배 남짓 키웠습니다</li>
+  </ul>
+</section>
+
+<script src="three.min.js"></script>
+<script src="geo.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const N = {
+  county: ['관광지는 서쪽과 북쪽에, 매장은 동쪽 읍내에 있습니다', '청보리밭은 차로 25.4킬로미터, 선운사는 20.7킬로미터 떨어져 있습니다. 축제 손님이 저절로 매장에 오지는 않습니다. 읍성까지 올 이유를 따로 주어야 합니다.', '보라 선은 군 경계, 붉은 길은 고속도로입니다. 거리와 시간은 지도로 계산한 값이며 실제 교통에 따라 달라집니다.'],
+  castle: ['주차장에서 북문까지, 매장이 길머리에 있습니다', '노란 길은 차를 대고 성으로 가는 걸음, 보라 길은 돌아오는 걸음입니다. 매장 앞에서 북문까지 걷는 길은 약 270미터입니다. 매장 안 현수막은 읍성까지 100미터로 안내합니다.', '건물과 길, 성벽은 지도 자료의 실제 위치입니다. 건물 높이는 층수로 어림했습니다.'],
+  outside: { now: ['간판은 서쪽을 보고, 손님은 남쪽으로도 걷습니다', '큰 간판은 교흥길 쪽에 있습니다. 주차장에서 성으로 가는 보행길 하나는 남쪽 벽을 따라갑니다. 성에서 돌아올 때 먼저 보이는 서남쪽 모서리에는 천막이 서 있습니다.', '외관은 공개 사진을 보고 단순하게 옮겼습니다. 남쪽 벽에 다른 간판이 있는지는 확인하지 못했습니다.'], plan: ['서남쪽 모서리에 창구를 엽니다', '서남쪽 창가에 땅콩빵 창구를 내고 남쪽 벽에 읍성 길 안내판을 답니다. 굽는 냄새와 줄 선 모습이 간판을 대신합니다.', '노란 길은 성으로 가는 손님, 보라 길은 돌아오는 손님입니다.'] },
+  inside: { now: ['칭찬받는 땅콩빵이 안쪽에 있습니다', '사진으로 보면 땅콩빵 조리대는 계산대 뒤쪽에 있습니다. 문은 세 곳인데 들어온 손님과 돌아가는 손님을 가르는 자리는 보이지 않습니다.', '집기의 자리는 공개 사진 다섯 장으로 추정했습니다. 실측 도면이 아닙니다.'], plan: ['들어갈 때는 가볍게, 나올 때는 넉넉히', '성으로 가는 손님은 읍성 쪽 문에서 빵을 주문하고 음료를 삽니다. 돌아온 손님은 맡김 선반에서 빵을 찾고 계절 매대, 값의 까닭 벽을 거쳐 주차장 쪽 문으로 나갑니다.', '집기 크기와 통로 너비는 실측한 뒤 다시 맞추어야 합니다.'] }
+};
+const names = Object.keys(N); let v = 'castle', m = 'now';
+const draw = () => { const t = Array.isArray(N[v]) ? N[v] : N[v][m]; $('nh').textContent = t[0]; $('np').textContent = t[1]; $('nf').textContent = t[2]; $('mode').hidden = Array.isArray(N[v]); for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.v === v); for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.m === m); };
+const go = (k, jump) => { v = k; draw(); window.STORE?.show(k, jump); };
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { go(b.dataset.v); try { history.replaceState(null, '', '#' + b.dataset.v); } catch (_) { } } });
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { m = b.dataset.m; draw(); window.STORE?.mode(m); } });
+const fromHash = () => { const h = location.hash.slice(1); if (names.includes(h) && h !== v) go(h, true); };
+addEventListener('hashchange', fromHash); addEventListener('load', fromHash);
+
+$('rev').innerHTML = [['2026.08', 5, '글 없이 별점만'], ['2026.05', 3, '다른 지역 매장보다 싸지 않음, 땅콩빵과 전병은 맛있음'], ['2026.01', 1, '복분자주가 서울 마트보다 비쌈'], ['2025.07', 5, '땅콩빵이 바삭하고 고소함'], ['2025.05', 5, '성에 들어갈 때와 나올 때 땅콩빵을 두 번 삼'], ['2023.06', 1, '복분자 음료가 옆 시장의 두 배를 넘음'], ['2023.02', 5, '마시는 복분자 요거트가 맛있음']].map(([d, s, t]) => `<div><time>${d}</time><i class="${s < 4 ? 'low' : ''}" role="img" aria-label="별점 ${s}점">${[1, 2, 3, 4, 5].map(i => `<u class="${i <= s ? 'on' : ''}"></u>`).join('')}</i><span>${t}</span></div>`).join('');
+
+const day = (a, b) => { const o = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334], q = s => { const [x, y] = s.split('.').map(Number); return (o[x - 1] + y - 1) / 365 * 100; }; return `left:${q(a).toFixed(1)}%;width:${(q(b) - q(a) + .27).toFixed(1)}%`; };
+$('year').innerHTML = `<div class="m"><div>${Array.from({ length: 12 }, (_, i) => `<span>${i + 1}<u>월</u></span>`).join('')}</div></div>` + [
+  ['청보리밭 축제', '2026년 4월 18일~5월 10일, 약 53만 4천 명', '4.18', '5.10', '', '청보리쌀과 보리차를 앞에 놓고 상품권 쓰는 곳임을 알립니다.'],
+  ['복분자와 수박', '초여름부터 한여름, 일반적인 수확기', '6.10', '8.10', 'crop', '복분자 요거트와 냉동 복분자, 수박빵을 시원한 간식으로 묶습니다.'],
+  ['햇땅콩', '늦여름부터 가을, 일반적인 수확기', '8.20', '10.10', 'crop', '풋땅콩을 맛보게 하고 검정땅콩 이야기를 붙입니다.'],
+  ['고창모양성제', '2026년 10월 15일부터 닷새. 2024년에는 20만여 명', '10.15', '10.19', '', '성벽을 도는 답성놀이와 ‘한 바퀴 돌고 찾는 땅콩빵’을 잇습니다.'],
+  ['겨울 별빛마을', '2025년 12월 12일~31일, 8천여 명', '12.12', '12.31', '', '따뜻한 땅콩빵과 땅콩버터, 전병 선물 묶음을 냅니다.']
+].map(([a, b, s, e, c, t]) => `<div class="r"><div><b>${a}</b><small>${b}</small></div><div class="bar"><i class="${c}" style="${day(s, e)}"></i></div><p>${t}</p></div>`).join('');
+}
+</script>
+<script src="scene.js"></script>
+</body>
+</html>
