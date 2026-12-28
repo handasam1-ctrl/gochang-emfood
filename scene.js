@@ -249,13 +249,13 @@ const keep = () => {
 };
 const move = f => { const a = lean(); f(); lim(); if (!free) c0.t.add(lean()).sub(a); keep(); };
 const slide = (dx, dy) => { const k = 2 * c0.r * Math.tan(cam.fov * Math.PI / 360) / Hh, v = k / Math.max(.4, Math.cos(c0.ph)), C = Math.cos(c0.th), S2 = Math.sin(c0.th), high = () => view === 'castle' ? H(c0.t.x, -c0.t.z) : 0, h = high(); c0.t.x -= dx * k * C + dy * v * S2; c0.t.z += dx * k * S2 - dy * v * C; keep(); c0.t.y += high() - h; dirty = 3; };
-const pts = new Map(); let gap = 0, mid = [0, 0], from = [0, 0];
+const pts = new Map(); let gap = 0, grip = 0, mid = [0, 0], from = [0, 0]; // grip: 두 손가락이 닿은 순간의 거리와 간격
 const two = () => { const [a, b] = [...pts.values()]; return [Math.max(8, Math.hypot(a[0] - b[0], a[1] - b[1])), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]; };
-stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); try { stage.setPointerCapture(e.pointerId); } catch (_) { } goal = null; gap = 0; if (pts.size > 1) { [gap, mid] = two(); from = mid; } });
+stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); try { stage.setPointerCapture(e.pointerId); } catch (_) { } goal = null; gap = 0; if (pts.size > 1) { [gap, mid] = two(); from = mid; grip = c0.r * gap; } });
 stage.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); 
   if (pts.size > 1) { // 두 손가락: 벌리면 가까이, 함께 밀면 자리 옮기기
     const [d, m] = two();
-    if (gap) { if (Math.hypot(m[0] - from[0], m[1] - from[1]) > 48) free = true; move(() => { c0.r *= gap / d; }); slide(m[0] - mid[0], m[1] - mid[1]); } else from = m;
+    if (gap) { if (Math.hypot(m[0] - from[0], m[1] - from[1]) > 48) free = true; move(() => { c0.r = grip / d; }); slide(m[0] - mid[0], m[1] - mid[1]); } else { from = m; grip = c0.r * d; }
     gap = d; mid = m;
   } else if (e.shiftKey || e.buttons === 2) { free = true; slide(dx, dy); } else move(() => { c0.th -= dx * .006; c0.ph -= dy * .005; });
 });
