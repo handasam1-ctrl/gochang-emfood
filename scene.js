@@ -222,8 +222,8 @@ const V = {
   county: { t: [170, 0, 40], r: 2120, th: .06, ph: .74, d: 60 }, castle: { t: [-44, 4, 72], r: 430, th: 2.62, ph: .98, d: 330 },
   outside: { t: [-1, 2.2, 3.6], r: 45, th: -1.14, ph: 1.3, d: 48 }, inside: { t: [5.4, 0, 3.6], r: 50, th: -.32, ph: .62, d: 40 }
 };
-let view = 'castle', mode = 'now', c0 = { t: new T.Vector3(...V.castle.t), r: 900, th: 2.2, ph: .7 }, goal = null, W = 1, Hh = 1, shown = true, dirty = 3;
-const wideK = () => Math.max(1, 1.28 / (W / Hh)) ** .85, aim = k => ({ t: new T.Vector3(...V[k].t), r: V[k].r * wideK(), th: V[k].th, ph: V[k].ph });
+let view = 'castle', mode = 'now', c0 = { t: new T.Vector3(...V.castle.t), r: 900, th: 2.2, ph: .7 }, goal = null, W = 1, Hh = 1, shown = true, dirty = 3, free = false; // free: 손으로 자리를 옮긴 뒤에는 매장 쪽으로 끌어당기지 않음
+const wideK = () => Math.max(1, 1.28 / (W / Hh)) ** .85, aim = k => (free = false, { t: new T.Vector3(...V[k].t), r: V[k].r * wideK(), th: c0.th + wrap(V[k].th - c0.th), ph: V[k].ph });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const apply = () => {
   const co = view === 'county', ins = view === 'inside', p = mode === 'plan'; wide.visible = co; near.visible = !co; roof.visible = !ins; pines.visible = !ins; spot.visible = view === 'castle'; shell.scale.y = ins ? .3 : 1; now.visible = !p; plan.visible = p; nowOut.visible = !p; planOut.visible = p; lineNear.visible = view === 'castle'; linePlan.visible = p && (ins || view === 'outside');
@@ -235,25 +235,49 @@ const stageSize = new ResizeObserver(() => { fit(); goal = aim(view); }); stageS
 const stageSeen = new IntersectionObserver(e => { shown = e[0].isIntersecting; }); stageSeen.observe(stage);
 
 /* ---------- 손가락과 마우스 ---------- */
-const lim = () => { c0.ph = Math.max(.12, Math.min(1.45, c0.ph)); const b = V[view].r * wideK(); c0.r = Math.max(b * .25, Math.min(b * 1.8, c0.r)); dirty = 3; };
-const pts = new Map(); let gap = 0;
-stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); try { stage.setPointerCapture(e.pointerId); } catch (_) { } goal = null; gap = 0; });
-stage.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size > 1) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) c0.r *= gap / d; gap = d; } else if (e.shiftKey || e.buttons === 2) { const k = c0.r * .0016, C = Math.cos(c0.th), S2 = Math.sin(c0.th); c0.t.x -= dx * k * C + dy * k * S2; c0.t.z -= -dx * k * S2 + dy * k * C; } else { c0.th -= dx * .006; c0.ph -= dy * .005; } lim(); });
+const lim = () => { c0.ph = Math.max(.12, Math.min(1.45, c0.ph)); const b = V[view].r * wideK(); c0.r = Math.max(b * (view === 'outside' ? .36 : .25), Math.min(b * 1.8, c0.r)); dirty = 3; };
+// 가까이 갈 때 다가갈 자리. 매장 바깥에서는 보고 있는 쪽 벽 앞
+const NEAR = { castle: () => [0, 4, 0], county: () => [G.wide.me[0] * U, 0, -G.wide.me[1] * U], outside: th => { const s = Math.sin(th), c = Math.cos(th), q = ((s / 13.9) ** 4 + (c / 14.9) ** 4) ** -.25; return [5.9 + s * q, 2.6, .6 + c * q]; }, inside: () => V.inside.t };
+const lean = () => { let k = Math.max(0, Math.min(1, (.75 - c0.r / (V[view].r * wideK())) / .45)); k = k * k * (3 - 2 * k); const n = NEAR[view](c0.th), t = V[view].t; return new T.Vector3((n[0] - t[0]) * k, (n[1] - t[1]) * k, (n[2] - t[2]) * k); };
+// 옮길 수 있는 범위를 지키고, 카메라가 매장이나 언덕 속에 들지 않게 함
+const FAR = { county: 1000, castle: 330, outside: 34, inside: 20 }, skin = grow(S, 2.5);
+const eye = () => { const s = c0.r * Math.sin(c0.ph); return [c0.t.x + s * Math.sin(c0.th), c0.t.y + c0.r * Math.cos(c0.ph), c0.t.z + s * Math.cos(c0.th)]; };
+const keep = () => {
+  const t = V[view].t, x = c0.t.x - t[0], z = c0.t.z - t[2], d = Math.hypot(x, z), m = FAR[view]; if (d > m) { c0.t.x = t[0] + x / d * m; c0.t.z = t[2] + z / d * m; }
+  if (view === 'outside') for (let i = 0; i < 60; i++) { const e = eye(); if (e[1] > 8 || !inside(e[0], -e[2], skin)) break; c0.r *= 1.04; }
+  if (view === 'castle') for (let i = 0; i < 60 && c0.ph > .2; i++) { const e = eye(); if (e[1] > H(e[0], -e[2]) + 12) break; c0.ph -= .02; }
+};
+const move = f => { const a = lean(); f(); lim(); if (!free) c0.t.add(lean()).sub(a); keep(); };
+const slide = (dx, dy) => { const k = 2 * c0.r * Math.tan(cam.fov * Math.PI / 360) / Hh, v = k / Math.max(.4, Math.cos(c0.ph)), C = Math.cos(c0.th), S2 = Math.sin(c0.th), high = () => view === 'castle' ? H(c0.t.x, -c0.t.z) : 0, h = high(); c0.t.x -= dx * k * C + dy * v * S2; c0.t.z += dx * k * S2 - dy * v * C; keep(); c0.t.y += high() - h; dirty = 3; };
+const pts = new Map(); let gap = 0, mid = [0, 0], from = [0, 0];
+const two = () => { const [a, b] = [...pts.values()]; return [Math.max(8, Math.hypot(a[0] - b[0], a[1] - b[1])), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]; };
+stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); try { stage.setPointerCapture(e.pointerId); } catch (_) { } goal = null; gap = 0; if (pts.size > 1) { [gap, mid] = two(); from = mid; } });
+stage.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); 
+  if (pts.size > 1) { // 두 손가락: 벌리면 가까이, 함께 밀면 자리 옮기기
+    const [d, m] = two();
+    if (gap) { if (Math.hypot(m[0] - from[0], m[1] - from[1]) > 48) free = true; move(() => { c0.r *= gap / d; }); slide(m[0] - mid[0], m[1] - mid[1]); } else from = m;
+    gap = d; mid = m;
+  } else if (e.shiftKey || e.buttons === 2) { free = true; slide(dx, dy); } else move(() => { c0.th -= dx * .006; c0.ph -= dy * .005; });
+});
+stage.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false }); // 두 손가락일 때는 쪽이 넘어가지 않게
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(t, e => { pts.delete(e.pointerId); gap = 0; });
 stage.addEventListener('contextmenu', e => e.preventDefault());
-stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); goal = null; c0.r *= 1 + e.deltaY * .004; lim(); }, { passive: false });
+stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); goal = null; move(() => { c0.r *= Math.max(.5, 1 + e.deltaY * .004); }); }, { passive: false });
 const act = { left: () => c0.th -= .35, right: () => c0.th += .35, up: () => c0.ph -= .14, down: () => c0.ph += .14, in: () => c0.r *= .8, out: () => c0.r *= 1.25 };
-const nudge = k => { if (k === 'home') { goal = aim(view); return; } const s = { ...c0, t: c0.t.clone() }; act[k](); lim(); goal = c0; c0 = calm ? goal : s; };
+const nudge = k => { if (k === 'home') { goal = aim(view); return; } const s = { ...c0, t: c0.t.clone() }; if (goal) c0 = { ...goal, t: goal.t.clone() }; /* 앞서 누른 만큼에서 이어 셈 */ move(act[k]); goal = c0; c0 = calm ? goal : s; };
 document.getElementById('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) nudge(b.dataset.k); });
 stage.addEventListener('keydown', e => { const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '+': 'in', '=': 'in', '-': 'out', Home: 'home' }[e.key]; if (k && e.target === stage) { e.preventDefault(); nudge(k); } });
 
 /* ---------- 그리기 ---------- */
 const v3 = new T.Vector3(), order = L.slice().sort((a, b) => b.pr - a.pr);
-const names = () => { const used = []; for (const l of order) { const on = l.views.includes(view) && (!l.mode || l.mode === mode); if (!on) { if (l.on !== 0) { l.e.style.visibility = 'hidden'; l.on = 0; } continue; } v3.copy(l.p).project(cam); let x = (v3.x + 1) / 2 * W; const y = (1 - v3.y) / 2 * Hh; if (!l.w || l.v !== W) { l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; l.v = W; } if (l.pr === 9 && x > 0 && x < W) x = Math.max(l.w / 2 + 6, Math.min(W - l.w / 2 - 6, x)); const a = [x - l.w / 2 - 3, y - l.h - 9, x + l.w / 2 + 3, y + 3], ok = v3.z < 1 && a[0] > 2 && a[2] < W - 2 && a[1] > 4 && a[3] < Hh - 4 && !used.some(u => a[0] < u[2] && a[2] > u[0] && a[1] < u[3] && a[3] > u[1]); l.e.style.visibility = ok ? 'visible' : 'hidden'; l.on = 1; if (ok) { used.push(a); l.e.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(y - l.h - 7).toFixed(1)}px)`; } } };
+// 매장 건물에 가려진 자리인지: 카메라와 이름표 자리를 잇는 선이 벽이나 지붕 윗단을 지나는지 살핌
+const body = grow(S, -.1), crown = grow(S, -.45), eyeAt = new T.Vector3();
+const behind = p => { eyeAt.copy(cam.position); const n = 160, L0 = eyeAt.distanceTo(p), m = Math.min(1, 60 / L0); for (let i = 1; i < n; i++) { const k = m * i / n, x = p.x + (eyeAt.x - p.x) * k, z = p.y + (eyeAt.y - p.y) * k, y = -(p.z + (eyeAt.z - p.z) * k); if (z > 6.15) return false; if (inside(x, y, body) && z < 4.5 || inside(x, y, crown)) return true; } return false; };
+const names = () => { const used = []; for (const l of order) { const on = l.views.includes(view) && (!l.mode || l.mode === mode); if (!on) { if (l.on !== 0) { l.e.style.visibility = 'hidden'; l.on = 0; } continue; } v3.copy(l.p).project(cam); let x = (v3.x + 1) / 2 * W; const y = (1 - v3.y) / 2 * Hh; if (!l.w || l.v !== W) { l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; l.v = W; } if (l.pr === 9 && x > 0 && x < W) x = Math.max(l.w / 2 + 6, Math.min(W - l.w / 2 - 6, x)); const a = [x - l.w / 2 - 3, y - l.h - 9, x + l.w / 2 + 3, y + 3], ok = v3.z < 1 && !(view === 'outside' && behind(l.p)) && a[0] > 2 && a[2] < W - 2 && a[1] > 4 && a[3] < Hh - 4 && !used.some(u => a[0] < u[2] && a[2] > u[0] && a[1] < u[3] && a[3] > u[1]); l.e.style.visibility = ok ? 'visible' : 'hidden'; l.on = 1; if (ok) { used.push(a); l.e.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(y - l.h - 7).toFixed(1)}px)`; } } };
 let last = 0, time = 0;
 const frame = ms => {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (!shown) return;
-  if (goal) { const k = 1 - Math.exp(-dt * 4.2), d = wrap(goal.th - c0.th); c0.t.lerp(goal.t, k); c0.r += (goal.r - c0.r) * k; c0.th += d * k; c0.ph += (goal.ph - c0.ph) * k; if (Math.abs(d) + Math.abs(goal.r - c0.r) / goal.r + c0.t.distanceTo(goal.t) / goal.r < .0008) goal = null; dirty = 2; }
+  if (goal) { const k = 1 - Math.exp(-dt * 4.2), d = goal.th - c0.th; c0.t.lerp(goal.t, k); c0.r += (goal.r - c0.r) * k; c0.th += d * k; c0.ph += (goal.ph - c0.ph) * k; if (Math.abs(d) + Math.abs(goal.r - c0.r) / goal.r + c0.t.distanceTo(goal.t) / goal.r < .0008) goal = null; dirty = 2; }
   const moving = !calm && view !== 'county' && (view === 'castle' || mode === 'plan'); if (!dirty && !moving) return; if (!calm) time += dt;
   if (view === 'castle') { walkers(cy, tGo, time, 9, 3.4, 1.8, false, 16); walkers(cp, tBack, time, 9, 3.4, 1.8, false, 16); } else { const n = mode === 'plan' && view !== 'county' ? 8 : 0; walkers(cy, tIn, time, 1.1, 1, 0, true, n); walkers(cp, tOut, time, 1.1, 1, 0, true, n ? 10 : 0); }
   const s = Math.sin(c0.ph); cam.near = view === 'county' ? 20 : view === 'castle' ? 4 : 1; cam.far = view === 'county' ? 9000 : 3000; cam.position.set(c0.t.x + c0.r * s * Math.sin(c0.th), c0.t.y + c0.r * Math.cos(c0.ph), c0.t.z + c0.r * s * Math.cos(c0.th)); cam.lookAt(c0.t); cam.updateProjectionMatrix(); cam.updateMatrixWorld();

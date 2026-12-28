@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note{padding:16px 20px 24px;display:grid;gap:12px;align-content:start}
 .note h2{font-size:26px;color:var(--sun)}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mode[hidden]{display:none}
-.fine{font-size:14px;color:#d9c4dd}
+.fine{font-size:14px;color:#d9c4dd}.how{display:none}@media(pointer:coarse) and (max-width:959px),(pointer:coarse) and (min-height:900px){.how{display:block}}
 @media(min-width:960px){
 .top{grid-template-columns:minmax(340px,31%) minmax(0,1fr);grid-template-rows:auto auto 1fr;height:min(96vh,800px);min-height:660px}
 .head{padding:34px 28px 18px}.tabs{padding:0 28px 18px;grid-template-columns:1fr 1fr}.note{padding:4px 28px 24px}
@@ -113,6 +113,7 @@ ul{margin:20px 0 0;padding-left:20px}li{margin-bottom:9px}
     </div>
   </div>
   <div class="note" aria-live="polite">
+  <p class="fine how">한 손가락으로 돌리고, 두 손가락으로 옮기거나 벌려서 가까이 봅니다.</p>
     <div class="mode" id="mode" role="group" aria-label="배치 고르기" hidden>
       <button type="button" data-m="now" aria-pressed="true">지금 배치</button>
       <button type="button" data-m="plan" aria-pressed="false">제안 배치</button>
@@ -140,7 +141,7 @@ ul{margin:20px 0 0;padding-left:20px}li{margin-bottom:9px}
   <table class="stack">
     <thead><tr><th>자료</th><th>매장 이름</th><th>여는 시간</th><th>전화</th></tr></thead>
     <tbody>
-      <tr><td data-l="자료">카카오맵</td><td data-l="이름">고창이엠푸드 로컬판매장</td><td data-l="시간">토·일 09:00~18:30<br>월·화 10:00~18:30</td><td data-l="전화">063-564-3062</td></tr>
+      <tr><td data-l="자료">카카오맵</td><td data-l="이름">고창이엠푸드 로컬판매장</td><td data-l="시간">토·일 09:00~18:30<br>월·화 10:00~18:30<br>수·목·금 확인하지 못함</td><td data-l="전화">063-564-3062</td></tr>
       <tr><td data-l="자료">대한민국 구석구석</td><td data-l="이름">고창 파머스마켓</td><td data-l="시간">09:00~18:00, 연중무휴</td><td data-l="전화">1577-3062</td></tr>
       <tr><td data-l="자료">고창군 문화관광</td><td data-l="이름">고창군 농특산품판매장</td><td data-l="시간">08:00~19:00, 연중무휴</td><td data-l="전화">063-564-3062</td></tr>
       <tr><td data-l="자료">이엠푸드 누리집</td><td data-l="이름">직매장으로만 표기</td><td data-l="시간">09:00~18:00, 연중무휴</td><td data-l="전화">1577-3062</td></tr>
@@ -215,7 +216,8 @@ ul{margin:20px 0 0;padding-left:20px}li{margin-bottom:9px}
     <li><a href="https://www.sentv.co.kr/article/view/sentv202605110097">서울경제티브이, 제23회 청보리밭 축제</a>: 방문객과 주차요금 환급</li>
     <li><a href="https://www.newspim.com/news/view/20241014000566">뉴스핌, 제51회 모양성제</a>: 2024년 방문객 잠정 집계</li>
     <li><a href="https://www.jeonmae.co.kr/news/articleView.html?idxno=1298220">전국매일신문, 제53회 모양성제</a>: 2026년 개막일</li>
-    <li><a href="https://gctf.or.kr/upload/attach/2026/04/15/62fb945d6985401692aa8174a1086e1b.pdf">고창문화관광재단 2025 연차보고서</a>: 겨울 별빛마을 방문 인원</li>
+    <li><a href="https://gctf.or.kr/upload/attach/2026/04/15/62fb945d6985401692aa8174a1086e1b.pdf">고창문화관광재단 2025 연차보고서</a>: 2025년 겨울 별빛마을 방문 인원</li>
+    <li><a href="https://www.todayan.com/news/articleView.html?idxno=640817">투데이안, 2026 고창읍성 겨울 별빛마을</a>: 2026년 야간 조명 기간</li>
     <li><a href="https://www.openstreetmap.org/copyright">오픈스트리트맵 기여자</a>: 건물, 길, 성벽, 군 경계. 차로 가는 거리와 시간은 이 지도로 계산한 값입니다</li>
     <li>지형은 미국 항공우주국의 지형 관측 자료(간격 약 30미터)이며, 고창군 장면은 높낮이를 세 배 남짓 키웠습니다</li>
   </ul>
@@ -248,10 +250,10 @@ $('year').innerHTML = `<div class="m"><div>${Array.from({ length: 12 }, (_, i) =
   ['복분자와 수박', '초여름부터 한여름, 일반적인 수확기', '6.10', '8.10', 'crop', '복분자 요거트와 냉동 복분자, 수박빵을 시원한 간식으로 묶습니다.'],
   ['햇땅콩', '늦여름부터 가을, 일반적인 수확기', '8.20', '10.10', 'crop', '풋땅콩을 맛보게 하고 검정땅콩 이야기를 붙입니다.'],
   ['고창모양성제', '2026년 10월 15일부터 닷새. 2024년에는 20만여 명', '10.15', '10.19', '', '성벽을 도는 답성놀이와 ‘한 바퀴 돌고 찾는 땅콩빵’을 잇습니다.'],
-  ['겨울 별빛마을', '2025년 12월 12일~31일, 8천여 명', '12.12', '12.31', '', '따뜻한 땅콩빵과 땅콩버터, 전병 선물 묶음을 냅니다.']
+  ['겨울 별빛마을', '2026년 12월 23일~31일, 해 진 뒤부터 밤 11시까지. 2025년에는 8천여 명', '12.23', '12.31', '', '따뜻한 땅콩빵과 땅콩버터, 전병 선물 묶음을 냅니다.']
 ].map(([a, b, s, e, c, t]) => `<div class="r"><div><b>${a}</b><small>${b}</small></div><div class="bar"><i class="${c}" style="${day(s, e)}"></i></div><p>${t}</p></div>`).join('');
 }
 </script>
-<script src="scene.js"></script>
+<script src="scene.js?v=2"></script>
 </body>
 </html>
