@@ -42,11 +42,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note{padding:16px 20px 24px;display:grid;gap:12px;align-content:start}
 .note h2{font-size:26px;color:var(--sun)}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mode[hidden]{display:none}
-.fine{font-size:14px;color:#d9c4dd}.how{display:none}@media(pointer:coarse) and (max-width:959px),(pointer:coarse) and (min-height:900px){.how{display:block}}
+.fine{font-size:14px;color:#d9c4dd}.how{display:none}@media(pointer:coarse){.how{display:block}}
 @media(min-width:960px){
-.top{grid-template-columns:minmax(340px,31%) minmax(0,1fr);grid-template-rows:auto auto 1fr;height:min(96vh,800px);min-height:660px}
-.head{padding:34px 28px 18px}.tabs{padding:0 28px 18px;grid-template-columns:1fr 1fr}.note{padding:4px 28px 24px}
+.top{grid-template-columns:minmax(340px,31%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:min(96vh,800px);min-height:660px}
+.head{padding:34px 28px 18px}.tabs{padding:0 28px 18px;grid-template-columns:1fr 1fr}.note{padding:4px 28px 24px;overflow:auto}
 .stage{grid-column:2;grid-row:1/4;height:auto}
+}
+/* 태블릿 가로 화면이나 낮은 창: 설명 글이 칸 안에 다 들어오도록 여백과 줄 간격을 줄임 */
+@media(min-width:960px) and (max-height:780px),(min-width:960px) and (max-height:899px) and (pointer:coarse){
+h1{font-size:34px}.head{padding:22px 28px 12px;gap:8px}.head p,.note p{line-height:1.5}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:12px}.tabs button{font-size:15px;padding:6px 2px}
+.note{gap:9px;padding-bottom:16px}.note h2{font-size:24px}
 }
 
 .band{padding:clamp(40px,6vw,76px) max(20px,calc((100% - 1160px)/2))}
