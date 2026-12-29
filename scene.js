@@ -84,8 +84,9 @@ const paint = (c, W, half, fine) => {
 };
 {
   const g = new T.PlaneGeometry(2 * HALF, 2 * HALF, SEG, SEG); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, grid[i]); g.computeVertexNormals();
+  g.setIndex([...Array(g.index.count / 3).keys()].flatMap(t => { const v = [0, 1, 2].map(k => g.index.getX(t * 3 + k)); return v.every(i => Math.abs(p.getX(i)) < 61 && Math.abs(p.getZ(i)) < 61) ? [] : v; })); // 매장 둘레는 아래의 자세한 땅이 덮으므로 겹치는 조각을 뺌
   const m = new T.Mesh(g, new T.MeshLambertMaterial({ map: canvasTex(2048, 2048, (c, w) => paint(c, w, HALF, false)) })); m.receiveShadow = true; near.add(m);
-  const f = new T.PlaneGeometry(150, 150); f.rotateX(-Math.PI / 2); const n = new T.Mesh(f, new T.MeshLambertMaterial({ map: canvasTex(2048, 2048, (c, w) => paint(c, w, 75, true)) })); n.position.y = .06; n.receiveShadow = true; near.add(n);
+  const f = new T.PlaneGeometry(150, 150, 30, 30); f.rotateX(-Math.PI / 2); const n = new T.Mesh(f, new T.MeshLambertMaterial({ map: canvasTex(2048, 2048, (c, w) => paint(c, w, 75, true)) })); n.position.y = .06; n.receiveShadow = true; near.add(n);
 }
 
 /* ---------- 읍내 건물, 성벽, 나무 ---------- */
@@ -203,7 +204,7 @@ const real = (m, par, p) => { // p가 참이면 제안에서 바뀌는 자리를
   m.box(3, .82, .8, '#f1f0ea', 7, FL, -2.7, 0, '#24272b'); m.box(3, .06, .86, '#c9ccd0', 7, FL + .8, -2.7, 0, '#24272b'); m.box(.4, .38, .08, '#1c1f23', 8, FL + 1, -2.5); m.box(.9, .06, .7, '#d99a4a', 5.1, FL + .8, -1.9); m.box(.7, .75, .06, '#e8b53a', 5.1, FL + .05, -2.2); pile(m, .8, .6, FL + .86, 5.1, -1.9, ['#e9b13a', '#c23b32', '#f2d06a']);
   m.box(.65, 1, 3.6, '#24272b', 4.9, FL, 1.3, 0, '#e9e4d8'); pile(m, .5, 3, FL + 1, 4.9, 1.3, ['#f4f1ea', '#c23b32', '#d9b98a', '#2a2c30']); m.box(.34, 1.55, .12, '#f4f4f1', 4.7, FL, -.9, .3); m.box(.3, .6, .04, '#2a3b4d', 4.68, FL + .85, -.98, .3); m.box(3, .9, .7, '#8d9296', 6.6, FL, 3.5, 0, '#c9ccd0'); for (const [x, w, c] of [[5.6, .5, '#1c1f23'], [6.3, .6, '#b9bec2'], [7.2, .4, '#1c1f23']]) m.box(w, .5, .5, c, x, FL + .9, 3.5);
   m.box(.7, .78, .7, '#f3d3d6', 3.9, FL, 2.9, 0, '#f7e3e4'); m.box(.9, 2.05, 1.5, '#20242b', 4.4, FL, 5, 0, '#14171b'); m.box(.92, .5, 1.52, '#f2c230', 4.4, FL + 1, 5); both(1.4, .4, word('커피 자판기', '#20242b', '#f4f1ea', .6), 4.4, FL + 2.35, 5, SOUTH, par);
-  board(3.6, .7, (c, W, Hh) => { c.fillStyle = '#f7f6f2'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 4; i++) { c.fillStyle = '#d6d3cb'; c.fillRect(i * W / 4, 0, 2, Hh); c.fillStyle = ['#7a2430', '#c23b32', '#e8a21c', '#5a3218'][i]; c.fillRect((i + .55) * W / 4, Hh * .25, W * .035, Hh * .5); c.fillStyle = '#b5b1a8'; for (let j = 0; j < 4; j++) c.fillRect((i + .12) * W / 4, Hh * (.25 + j * .15), W * .08, 3); } }, 6.6, FL + 2.5, 3.95, SOUTH, par);
+  board(3.2, .7, (c, W, Hh) => { c.fillStyle = '#f7f6f2'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 4; i++) { c.fillStyle = '#d6d3cb'; c.fillRect(i * W / 4, 0, 2, Hh); c.fillStyle = ['#7a2430', '#c23b32', '#e8a21c', '#5a3218'][i]; c.fillRect((i + .55) * W / 4, Hh * .25, W * .035, Hh * .5); c.fillStyle = '#b5b1a8'; for (let j = 0; j < 4; j++) c.fillRect((i + .12) * W / 4, Hh * (.25 + j * .15), W * .08, 3); } }, 6.35, FL + 2.5, 3.95, SOUTH, par);
   both(1.5, .62, word('계산하는 곳', '#7fd046', '#1d3f2a', .5), 6.9, FL + 2.5, -3.6, SOUTH, par); both(1.7, .5, word('고창 로컬푸드', '#2b211c', '#f4f1ea', .5), 3.2, FL + 2.75, -4.6, SOUTH, par);
   // 땅콩빵 판매대와 조리실, 선물 탁자
   m.box(.75, .95, 3, '#f0c23a', 1.35, FL, 2.7, 0, '#c4894a'); m.box(.03, .3, 3, '#d9423a', 1.74, FL + .05, 2.7); m.box(.6, .32, 1.3, '#bcd3d6', 1.35, FL + .95, 3.4); pile(m, .5, 1.3, FL + .95, 1.35, 2, ['#d9b98a', '#c79a62', '#e8dcc0']); m.box(.12, 1.65, .4, '#f4f4f1', 1.35, FL, .75); m.box(.03, .7, .32, '#2a3b4d', 1.43, FL + .85, .75); cool(m, 1.15, -.15, .75, false, '#eef0f1'); m.box(.04, 1.4, .6, '#f3d95a', 1.55, FL + .3, -.15);
